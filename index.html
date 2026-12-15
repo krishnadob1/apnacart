@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>ApnaCart | हर जरूरत, एक ही जगह</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--bg:#f6f7fb;--ink:#172033;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:16px max(16px,calc((100% - 1100px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{font-size:27px;font-weight:800;letter-spacing:-1px}.tag{font-size:12px;color:#dbeafe}
+.cartbtn{border:0;border-radius:999px;padding:10px 14px;background:#fff;color:var(--navy);font-weight:700}
+main{max-width:1100px;margin:auto;padding:18px 16px 50px}
+.hero{background:linear-gradient(120deg,#1e3a8a,#2563eb);color:#fff;border-radius:20px;padding:25px;margin:8px 0 18px}
+.hero h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}.hero p{margin:0;color:#dbeafe}
+.search{display:flex;gap:8px;margin:18px 0}.search input{flex:1;min-width:0;padding:13px;border:1px solid #d0d5dd;border-radius:12px;font-size:16px}
+.categories{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}.chip{white-space:nowrap;border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:9px 14px;cursor:pointer}.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+h2{font-size:21px;margin:18px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid #eaecf0;border-radius:15px;overflow:hidden}.pic{height:135px;background:#eef2ff;display:grid;place-items:center;font-size:54px}.info{padding:12px}.name{font-weight:700;min-height:38px}.price{font-size:18px;font-weight:800;margin:8px 0}.small{font-size:12px;color:var(--muted)}.add{width:100%;border:0;background:var(--blue);color:#fff;padding:11px;border-radius:9px;font-weight:700;margin-top:9px}
+.panel{display:none;background:#fff;border:1px solid #d0d5dd;border-radius:16px;padding:16px;margin-top:18px}.panel.show{display:block}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eaecf0}.checkout{display:grid;gap:9px;margin-top:12px}.checkout input,.checkout textarea{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:9px;font:inherit}.primary{border:0;background:#15803d;color:#fff;padding:13px;border-radius:10px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pic{height:175px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="logo">🛍️ ApnaCart</div><div class="tag">हर जरूरत, एक ही जगह!</div></div><button class="cartbtn" onclick="toggleCart()">कार्ट (<span id="count">0</span>)</button></div></header>
+<main>
+<section class="hero"><h1>Shop Smart. Shop ApnaCart.</h1><p>फैशन, मोबाइल, घर-किचन और रोजमर्रा के सामान — सब एक जगह।</p></section>
+<div class="search"><input id="search" placeholder="सामान खोजें..." oninput="render()"></div>
+<div class="categories" id="cats"></div>
+<h2 id="heading">लोकप्रिय सामान</h2>
+<div class="grid" id="products"></div>
+<section class="panel" id="cart"><h2>आपका कार्ट</h2><div id="cartitems"></div><div class="line"><b>कुल</b><b id="total">₹0</b></div>
+<div class="checkout"><input id="custname" placeholder="आपका नाम"><input id="phone" placeholder="मोबाइल नंबर" inputmode="tel"><textarea id="address" rows="3" placeholder="पूरा डिलीवरी पता"></textarea><button class="primary" onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button><p class="small">नोट: यह शुरुआती डेमो है। लाइव ऑर्डर लेने से पहले अपना WhatsApp नंबर, असली उत्पाद, सप्लायर, शिपिंग और रिटर्न नियम जोड़ें।</p></div></section>
+</main>
+<footer>© <span id="year"></span> ApnaCart · Demo storefront</footer>
+<script>
+const WA_NUMBER="91XXXXXXXXXX"; // यहाँ अपना WhatsApp नंबर country code सहित डालें, + के बिना
+const items=[
+{id:1,n:"महिलाओं की कुर्ती",c:"फैशन",p:399,e:"👗"},{id:2,n:"पुरुषों की कैज़ुअल शर्ट",c:"फैशन",p:499,e:"👕"},
+{id:3,n:"वायरलेस ईयरबड्स",c:"मोबाइल",p:599,e:"🎧"},{id:4,n:"मोबाइल चार्जिंग केबल",c:"मोबाइल",p:149,e:"🔌"},
+{id:5,n:"किचन स्टोरेज सेट",c:"घर-किचन",p:299,e:"🍱"},{id:6,n:"होम ऑर्गनाइज़र",c:"घर-किचन",p:249,e:"🧺"},
+{id:7,n:"स्किनकेयर गिफ्ट सेट",c:"ब्यूटी",p:349,e:"🧴"},{id:8,n:"बच्चों का खिलौना",c:"बच्चे",p:199,e:"🧸"}
+];
+let category="सभी",cart={};
+const categories=["सभी",...new Set(items.map(x=>x.c))];
+document.getElementById("cats").innerHTML=categories.map(c=>`<button class="chip ${c===category?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
+function setCat(c){category=c;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.textContent===c));render()}
+function render(){let q=document.getElementById('search').value.toLowerCase();let list=items.filter(x=>(category==="सभी"||x.c===category)&&x.n.toLowerCase().includes(q));document.getElementById('products').innerHTML=list.map(x=>`<article class="card"><div class="pic">${x.e}</div><div class="info"><div class="name">${x.n}</div><div class="small">${x.c} · नमूना उत्पाद</div><div class="price">₹${x.p}</div><button class="add" onclick="add(${x.id})">कार्ट में जोड़ें</button></div></article>`).join('')||'<p>कोई सामान नहीं मिला।</p>'}
+function add(id){cart[id]=(cart[id]||0)+1;updateCart()}
+function updateCart(){let count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById('count').textContent=count;let chosen=items.filter(x=>cart[x.id]);document.getElementById('cartitems').innerHTML=chosen.map(x=>`<div class="line"><span>${x.n} × ${cart[x.id]}</span><span>₹${x.p*cart[x.id]} <button onclick="removeItem(${x.id})">−</button></span></div>`).join('')||'<p class="small">कार्ट खाली है।</p>';document.getElementById('total').textContent='₹'+chosen.reduce((s,x)=>s+x.p*cart[x.id],0)}
+function removeItem(id){if(cart[id]>1)cart[id]--;else delete cart[id];updateCart()}
+function toggleCart(){document.getElementById('cart').classList.toggle('show');document.getElementById('cart').scrollIntoView({behavior:'smooth'})}
+function sendOrder(){let name=document.getElementById('custname').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();if(!Object.keys(cart).length)return alert('पहले कार्ट में सामान जोड़ें।');if(!name||!phone||!address)return alert('नाम, मोबाइल नंबर और पता भरें।');if(WA_NUMBER.includes('X'))return alert('पहले वेबसाइट के कोड में अपना WhatsApp नंबर डालें।');let chosen=items.filter(x=>cart[x.id]);let total=chosen.reduce((s,x)=>s+x.p*cart[x.id],0);let msg=`ApnaCart Order%0Aनाम: ${encodeURIComponent(name)}%0Aमोबाइल: ${encodeURIComponent(phone)}%0Aपता: ${encodeURIComponent(address)}%0Aसामान:%0A${encodeURIComponent(chosen.map(x=>`${x.n} x ${cart[x.id]} = ₹${x.p*cart[x.id]}`).join('\n'))}%0Aकुल: ₹${total}`;window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`,'_blank')}
+document.getElementById('year').textContent=new Date().getFullYear();render();updateCart();
+</script>
+</body></html>
